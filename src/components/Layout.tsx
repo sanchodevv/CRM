@@ -1,7 +1,7 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
-import { useTheme } from '../hooks/useTheme';
-import { useOrg } from '../hooks/useOrg';
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { useTheme } from "../hooks/useTheme";
+import { useOrg } from "../hooks/useOrg";
 import {
   LayoutDashboard,
   Users,
@@ -17,18 +17,18 @@ import {
   AlertCircle,
   Sun,
   Moon,
-} from 'lucide-react';
-import { useState } from 'react';
+} from "lucide-react";
+import { useState } from "react";
 
 const navItems = [
-  { to: '/app', icon: LayoutDashboard, label: 'Boshqaruv paneli' },
-  { to: '/app/students', icon: Users, label: 'O\'quvchilar' },
-  { to: '/app/courses', icon: BookOpen, label: 'Kurslar' },
-  { to: '/app/schedule', icon: Calendar, label: 'Darslar jadvali' },
-  { to: '/app/attendance', icon: ClipboardCheck, label: 'Davomat' },
-  { to: '/app/payments', icon: CreditCard, label: 'To\'lovlar' },
-  { to: '/app/analytics', icon: BarChart3, label: 'To\'lovlar Analitika' },
-  { to: '/app/settings', icon: Settings, label: 'Sozlamalar' },
+  { to: "/app", icon: LayoutDashboard, label: "Boshqaruv paneli" },
+  { to: "/app/students", icon: Users, label: "O'quvchilar" },
+  { to: "/app/courses", icon: BookOpen, label: "Kurslar" },
+  { to: "/app/schedule", icon: Calendar, label: "Darslar jadvali" },
+  { to: "/app/attendance", icon: ClipboardCheck, label: "Davomat" },
+  { to: "/app/payments", icon: CreditCard, label: "To'lovlar" },
+  { to: "/app/analytics", icon: BarChart3, label: "To'lovlar Analitika" },
+  { to: "/app/settings", icon: Settings, label: "Sozlamalar" },
 ];
 
 export default function Layout() {
@@ -40,11 +40,11 @@ export default function Layout() {
 
   const handleSignOut = async () => {
     await signOut();
-    navigate('/');
+    navigate("/");
   };
 
   const toggleTheme = () => {
-    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
   };
 
   return (
@@ -60,7 +60,7 @@ export default function Layout() {
       {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 dark:bg-slate-950 border-r border-slate-800 dark:border-slate-800 transform transition-transform duration-200 ease-in-out ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         <div className="flex flex-col h-full">
@@ -71,14 +71,16 @@ export default function Layout() {
                 <GraduationCap className="w-5 h-5 text-white" />
               </div>
               <div className="flex-1 min-w-0">
-                <h1 className="text-white font-bold text-lg leading-tight truncate">{org?.name || 'EduCRM'}</h1>
+                <h1 className="text-white font-bold text-lg leading-tight truncate">
+                  {org?.name || "EduCRM"}
+                </h1>
                 <p className="text-slate-400 text-xs">CRM Tizimi</p>
               </div>
             </div>
           </div>
 
           {/* Trial status */}
-          {org && org.plan === 'trial' && !isTrialExpired && (
+          {org && org.plan === "trial" && !isTrialExpired && (
             <div className="mx-4 mt-4 px-3 py-2 bg-amber-500/10 border border-amber-500/20 rounded-lg">
               <p className="text-amber-400 text-xs font-medium flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5" />
@@ -102,13 +104,13 @@ export default function Layout() {
               <NavLink
                 key={to}
                 to={to}
-                end={to === '/app'}
+                end={to === "/app"}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                     isActive
-                      ? 'bg-emerald-500/10 text-emerald-400 shadow-sm'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                      ? "bg-emerald-500/10 text-emerald-400 shadow-sm"
+                      : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
                   }`
                 }
               >
@@ -123,12 +125,14 @@ export default function Layout() {
             <div className="flex items-center gap-3 mb-3 px-4">
               <div className="w-8 h-8 bg-emerald-500/20 rounded-full flex items-center justify-center">
                 <span className="text-emerald-400 text-sm font-bold">
-                  {session?.user?.email?.[0]?.toUpperCase() || 'A'}
+                  {session?.user?.email?.[0]?.toUpperCase() || "A"}
                 </span>
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-slate-300 truncate">Administrator</p>
-                <p className="text-xs text-slate-500 truncate">{session?.user?.email}</p>
+                <p className="text-xs text-slate-500 truncate">
+                  {session?.user?.email}
+                </p>
               </div>
             </div>
 
@@ -137,7 +141,7 @@ export default function Layout() {
               onClick={toggleTheme}
               className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-sm text-slate-400 hover:text-amber-400 hover:bg-amber-500/10 transition-all mb-1"
             >
-              {resolvedTheme === 'dark' ? (
+              {resolvedTheme === "dark" ? (
                 <>
                   <Sun className="w-4 h-4" />
                   Ochiq rejim
@@ -165,18 +169,33 @@ export default function Layout() {
       <div className="flex-1 flex flex-col min-w-0 lg:ml-64">
         {/* Top bar for mobile */}
         <header className="lg:hidden sticky top-0 z-20 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 flex items-center justify-between">
-          <button onClick={() => setSidebarOpen(true)} className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+          >
             <Menu className="w-6 h-6" />
           </button>
           <div className="flex items-center gap-2">
             <GraduationCap className="w-5 h-5 text-emerald-600" />
-            <span className="font-bold text-slate-900 dark:text-white">CRM</span>
+            <span className="font-bold text-slate-900 dark:text-white">
+              CRM
+            </span>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={toggleTheme} className="text-slate-400 hover:text-amber-500">
-              {resolvedTheme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            <button
+              onClick={toggleTheme}
+              className="text-slate-400 hover:text-amber-500"
+            >
+              {resolvedTheme === "dark" ? (
+                <Sun className="w-5 h-5" />
+              ) : (
+                <Moon className="w-5 h-5" />
+              )}
             </button>
-            <button onClick={handleSignOut} className="text-slate-400 hover:text-red-500">
+            <button
+              onClick={handleSignOut}
+              className="text-slate-400 hover:text-red-500"
+            >
               <LogOut className="w-5 h-5" />
             </button>
           </div>
