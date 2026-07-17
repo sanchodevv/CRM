@@ -27,7 +27,7 @@ const navItems = [
   { to: '/app/schedule', icon: Calendar, label: 'Darslar jadvali' },
   { to: '/app/attendance', icon: ClipboardCheck, label: 'Davomat' },
   { to: '/app/payments', icon: CreditCard, label: 'To\'lovlar' },
-  { to: '/app/analytics', icon: BarChart3, label: 'Analitika' },
+  { to: '/app/analytics', icon: BarChart3, label: 'To\'lovlar Analitika' },
   { to: '/app/settings', icon: Settings, label: 'Sozlamalar' },
 ];
 
@@ -59,7 +59,7 @@ export default function Layout() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 dark:bg-slate-950 border-r border-slate-800 dark:border-slate-800 transform transition-transform duration-200 ease-in-out ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 dark:bg-slate-950 border-r border-slate-800 dark:border-slate-800 transform transition-transform duration-200 ease-in-out ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -162,7 +162,7 @@ export default function Layout() {
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:ml-64">
         {/* Top bar for mobile */}
         <header className="lg:hidden sticky top-0 z-20 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 flex items-center justify-between">
           <button onClick={() => setSidebarOpen(true)} className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">

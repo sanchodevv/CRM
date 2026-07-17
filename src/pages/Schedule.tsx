@@ -11,6 +11,7 @@ interface Collision { entry1: ScheduleEntry; entry2: ScheduleEntry; room: Room; 
 
 export default function Schedule() {
   const { org } = useOrg();
+
   const [courses, setCourses] = useState<Course[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [schedule, setSchedule] = useState<ScheduleEntry[]>([]);
@@ -22,6 +23,7 @@ export default function Schedule() {
   const [editingRoom, setEditingRoom] = useState<Room | null>(null);
   const [collisions, setCollisions] = useState<Collision[]>([]);
   const [showCollisions, setShowCollisions] = useState(false);
+
   const [form, setForm] = useState({ course_id: '', room_id: '', day_of_week: 0, start_time: '09:00', end_time: '10:00', teacher_name: '' });
   const [roomForm, setRoomForm] = useState({ name: '', capacity: '20' });
   const [saving, setSaving] = useState(false);
