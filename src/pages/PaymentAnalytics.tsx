@@ -28,7 +28,9 @@ export default function PaymentAnalytics() {
   const [lastMonthTotal, setLastMonthTotal] = useState(0);
   const [growth, setGrowth] = useState(0);
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const fetchData = async () => {
     setLoading(true);
@@ -59,45 +61,40 @@ export default function PaymentAnalytics() {
     }
     setMonthlyData(Array.from(monthlyMap.entries()).map(([month, data]) => ({ month, ...data })).sort((a, b) => a.month.localeCompare(b.month)));
 
-    const courseIdToName = new Map((courseData ?? []).map(c => [c.id, c.name]));
-    const courseStudentCounts = new Map<string, number>();
-    for (const sc of scData ?? []) courseStudentCounts.set(sc.course_id, (courseStudentCounts.get(sc.course_id) || 0) + 1);
-
-    const coursePaymentMap = new Map<string, { total: number; count: number; paidStudents: Set<string> }>();
-    for (const p of paymentData ?? []) {
-      const existing = coursePaymentMap.get(p.course_id) || { total: 0, count: 0, paidStudents: new Set() };
-      existing.total += p.amount;
-      existing.count += 1;
-      existing.paidStudents.add(p.student_id);
-      coursePaymentMap.set(p.course_id, existing);
+    const scCourseMap = new Map<string, Set<string>>();
+    for (const sc of scData ?? []) {
+      if (!sc.course_id) continue;
+      const set = scCourseMap.get(sc.course_id) || new Set();
+      if (sc.students) set.add((sc.students as unknown as { id: string }).id);
+      scCourseMap.set(sc.course_id, set);
     }
 
-    const stats: CourseStats[] = [];
-    for (const [courseId, data] of coursePaymentMap.entries()) {
-      stats.push({ course_id: courseId, course_name: courseIdToName.get(courseId) || 'Noma\'lum', total: data.total, count: data.count, students_count: courseStudentCounts.get(courseId) || 0, paid_students: data.paidStudents.size });
-    }
-    stats.sort((a, b) => b.total - a.total);
-    setCourseStats(stats);
+    const cStats: CourseStats[] = (courseData ?? []).map(c => {
+      const cPayments = (paymentData ?? []).filter(p => p.course_id === c.id);
+      const total = cPayments.reduce((sum, p) => sum + p.amount, 0);
+      const paidStudents = new Set(cPayments.map(p => p.student_id)).size;
+      const totalStudents = scCourseMap.get(c.id)?.size || 0;
+      return {
+        course_id: c.id,
+        course_name: c.name,
+        total,
+        count: cPayments.length,
+        students_count: totalStudents,
+        paid_students: paidStudents,
+      };
+    });
+    setCourseStats(cStats.sort((a, b) => b.total - a.total));
+
     setLoading(false);
   };
 
-  const formatMoney = (amount: number) => new Intl.NumberFormat('uz-UZ').format(amount) + " so'm";
-  const formatMonth = (monthStr: string) => {
-    const [year, monthNum] = monthStr.split('-');
-    return new Date(parseInt(year), parseInt(monthNum) - 1).toLocaleDateString('uz-UZ', { month: 'short', year: 'numeric' });
+  const formatMonth = (m: string) => {
+    const [y, month] = m.split('-');
+    const d = new Date(parseInt(y), parseInt(month) - 1);
+    return d.toLocaleDateString('uz-UZ', { month: 'long', year: 'numeric' });
   };
 
   const maxMonthlyTotal = Math.max(...monthlyData.map(m => m.total), 1);
-  const maxCourseTotal = Math.max(...courseStats.map(c => c.total), 1);
-
-  const studentPayments = new Map<string, { name: string; total: number }>();
-  for (const p of payments) {
-    const name = p.students?.full_name || 'Noma\'lum';
-    const existing = studentPayments.get(p.student_id) || { name, total: 0 };
-    existing.total += p.amount;
-    studentPayments.set(p.student_id, existing);
-  }
-  const topStudents = Array.from(studentPayments.entries()).map(([id, data]) => ({ id, ...data })).sort((a, b) => b.total - a.total).slice(0, 5);
 
   if (loading) {
     return (
@@ -111,19 +108,16 @@ export default function PaymentAnalytics() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">To'lovlar analitikasi</h2>
-        <p className="text-slate-500 dark:text-slate-400 mt-1">To'lovlar bo'yicha batafsil hisobot</p>
+        <p className="text-slate-500 dark:text-slate-400 mt-1">Moliyaviy ko'rsatkichlar va tahlillar</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 p-5">
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center">
-              <DollarSign className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            </div>
-            <TrendingUp className="w-4 h-4 text-emerald-500" />
+          <div className="w-10 h-10 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center mb-3">
+            <DollarSign className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
           </div>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white">{totalAmount.toLocaleString('uz-UZ')} so'm</p>
           <p className="text-sm text-slate-500 dark:text-slate-400">Jami tushum</p>
-          <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{formatMoney(totalAmount)}</p>
         </div>
 
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 p-5">
@@ -131,135 +125,76 @@ export default function PaymentAnalytics() {
             <div className="w-10 h-10 bg-blue-50 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
               <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             </div>
-            {growth >= 0 ? (
-              <div className="flex items-center gap-1 text-emerald-500 text-xs font-medium">
-                <ArrowUp className="w-3 h-3" />{growth.toFixed(1)}%
-              </div>
-            ) : (
-              <div className="flex items-center gap-1 text-red-500 text-xs font-medium">
-                <ArrowDown className="w-3 h-3" />{Math.abs(growth).toFixed(1)}%
-              </div>
+            {growth !== 0 && (
+              <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex items-center gap-0.5 ${growth >= 0 ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30' : 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30'}`}>
+                {growth >= 0 ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />}
+                {Math.abs(growth).toFixed(0)}%
+              </span>
             )}
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Bu oy</p>
-          <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{formatMoney(currentMonthTotal)}</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white">{currentMonthTotal.toLocaleString('uz-UZ')} so'm</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Ushbu oy tushumi</p>
         </div>
 
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 p-5">
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 bg-slate-100 dark:bg-slate-700 rounded-xl flex items-center justify-center">
-              <Calendar className="w-5 h-5 text-slate-600 dark:text-slate-300" />
-            </div>
+          <div className="w-10 h-10 bg-purple-50 dark:bg-purple-900/30 rounded-xl flex items-center justify-center mb-3">
+            <TrendingUp className="w-5 h-5 text-purple-600 dark:text-purple-400" />
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400">O'tgan oy</p>
-          <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{formatMoney(lastMonthTotal)}</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white">{lastMonthTotal.toLocaleString('uz-UZ')} so'm</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">O'tgan oy tushumi</p>
         </div>
 
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 p-5">
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 bg-amber-50 dark:bg-amber-900/30 rounded-xl flex items-center justify-center">
-              <Users className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-            </div>
+          <div className="w-10 h-10 bg-amber-50 dark:bg-amber-900/30 rounded-xl flex items-center justify-center mb-3">
+            <Users className="w-5 h-5 text-amber-600 dark:text-amber-400" />
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Jami to'lovlar</p>
-          <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{payments.length} ta</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white">{payments.length} ta</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Jami to'lovlar soni</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 p-6">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Oylik dinamika</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 p-6">
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-6">Oylar bo'yicha tushum dinamikasi</h3>
           {monthlyData.length === 0 ? (
-            <p className="text-slate-400 text-center py-8">Ma'lumot yo'q</p>
+            <p className="text-slate-400 text-center py-12">Ma'lumot yo'q</p>
           ) : (
-            <div className="space-y-3">
-              {monthlyData.slice(-6).map((m) => (
+            <div className="space-y-4">
+              {monthlyData.map((m) => (
                 <div key={m.month}>
-                  <div className="flex items-center justify-between text-sm mb-1">
-                    <span className="text-slate-600 dark:text-slate-300">{formatMonth(m.month)}</span>
-                    <span className="font-medium text-slate-900 dark:text-white">{formatMoney(m.total)}</span>
-                  </div>
-                  <div className="h-3 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500" style={{ width: `${(m.total / maxMonthlyTotal) * 100}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 p-6">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Eng ko'p to'lagan o'quvchilar</h3>
-          {topStudents.length === 0 ? (
-            <p className="text-slate-400 text-center py-8">Ma'lumot yo'q</p>
-          ) : (
-            <div className="space-y-3">
-              {topStudents.map((s, i) => (
-                <div key={s.id} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
-                  <div className="flex items-center gap-3">
-                    <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${i === 0 ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400' : i === 1 ? 'bg-slate-200 dark:bg-slate-600 text-slate-600 dark:text-slate-300' : i === 2 ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-400' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}`}>
-                      {i + 1}
-                    </span>
-                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{s.name}</span>
-                  </div>
-                  <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">{formatMoney(s.total)}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 p-6">
-        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Kurslar bo'yicha hisobot</h3>
-        {courseStats.length === 0 ? (
-          <p className="text-slate-400 text-center py-8">Ma'lumot yo'q</p>
-        ) : (
-          <div className="space-y-4">
-            {courseStats.map((c) => (
-              <div key={c.course_id} className="flex flex-col sm:flex-row sm:items-center gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium text-slate-900 dark:text-white">{c.course_name}</span>
-                    <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">{formatMoney(c.total)}</span>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-medium text-slate-700 dark:text-slate-300">{formatMonth(m.month)}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{m.total.toLocaleString('uz-UZ')} so'm ({m.count} ta to'lov)</span>
                   </div>
                   <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500" style={{ width: `${(c.total / maxCourseTotal) * 100}%` }} />
+                    <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-500" style={{ width: `${(m.total / maxMonthlyTotal) * 100}%` }} />
                   </div>
                 </div>
-                <div className="flex items-center gap-4 text-sm text-slate-500 dark:text-slate-400 sm:w-56 justify-end">
-                  <span>{c.count} to'lov</span>
-                  <span className={c.students_count > 0 && c.paid_students < c.students_count ? 'text-amber-500 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}>
-                    {c.paid_students}/{c.students_count} o'quvchi
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+              ))}
+            </div>
+          )}
+        </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 text-white">
-          <p className="text-emerald-100 text-sm">O'rtacha to'lov</p>
-          <p className="text-2xl font-bold mt-1">{payments.length > 0 ? formatMoney(Math.round(totalAmount / payments.length)) : '0 so\'m'}</p>
-          <p className="text-emerald-200 text-xs mt-2">bitta to'lov uchun</p>
-        </div>
-        <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-6 text-white">
-          <p className="text-blue-100 text-sm">Yig'im ko'rsatkichi</p>
-          <p className="text-2xl font-bold mt-1">
-            {(() => {
-              const totalStudents = courseStats.reduce((sum, c) => sum + c.students_count, 0);
-              const paidStudents = new Set(payments.map(p => p.student_id)).size;
-              return totalStudents > 0 ? Math.round((paidStudents / totalStudents) * 100) : 0;
-            })()}%
-          </p>
-          <p className="text-blue-200 text-xs mt-2">o'quvchilar to'lagan</p>
-        </div>
-        <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-6 text-white">
-          <p className="text-amber-100 text-sm">Faol oylar</p>
-          <p className="text-2xl font-bold mt-1">{monthlyData.length}</p>
-          <p className="text-amber-200 text-xs mt-2">to'lov qayd etilgan</p>
+        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 p-6">
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-6">Kurslar bo'yicha daromad</h3>
+          {courseStats.length === 0 ? (
+            <p className="text-slate-400 text-center py-12">Ma'lumot yo'q</p>
+          ) : (
+            <div className="space-y-4">
+              {courseStats.map((c) => (
+                <div key={c.course_id} className="p-3 bg-slate-50 dark:bg-slate-700/40 rounded-xl">
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="font-medium text-slate-900 dark:text-white text-sm">{c.course_name}</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">{c.total.toLocaleString('uz-UZ')} so'm</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <span>{c.count} ta to'lov</span>
+                    <span>{c.paid_students} / {c.students_count} o'quvchi to'lagan</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

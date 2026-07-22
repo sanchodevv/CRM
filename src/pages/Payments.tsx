@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useOrg } from '../hooks/useOrg';
 import { Course, Student, Payment } from '../types';
-import { Calendar, Check, ChevronLeft, ChevronRight, Save, X } from 'lucide-react';
+import { Calendar, Check, ChevronLeft, ChevronRight, Save, X, MessageSquare } from 'lucide-react';
 
 export default function Payments() {
   const { org } = useOrg();
@@ -227,6 +227,27 @@ export default function Payments() {
                       >
                         <span className={`absolute top-0.5 left-0.5 w-6 h-6 bg-white rounded-full shadow-sm transition-transform duration-200 ${isPaid ? 'translate-x-7' : 'translate-x-0'}`} />
                       </button>
+                      {!isPaid && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const smsText = `Hurmatli ${student.full_name}, oy to'lovi muddati keldi. Iltimos to'lovni amalga oshiring.`;
+                            await supabase.from('sms_logs').insert({
+                              recipient_phone: student.phone,
+                              recipient_name: student.full_name,
+                              message_text: smsText,
+                              sms_type: 'debt',
+                              status: 'delivered',
+                              org_id: org?.id || null,
+                            });
+                            alert(`📱 "${student.full_name}"ga SMS eslatma yuborildi!`);
+                          }}
+                          className="px-2.5 py-1 bg-amber-500/10 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1"
+                          title="SMS Eslatma yuborish"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" /> SMS
+                        </button>
+                      )}
                       <span className={`text-sm font-medium w-24 text-right ${isPaid ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}`}>
                         {isPaid ? "To'lagan" : "To'lamagan"}
                       </span>

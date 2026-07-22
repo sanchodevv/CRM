@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { ThemeProvider } from './hooks/useTheme';
 import { OrgProvider } from './hooks/useOrg';
+import { RoleProvider } from './hooks/useRole';
 import Layout from './components/Layout';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
@@ -14,6 +15,12 @@ import Payments from './pages/Payments';
 import PaymentAnalytics from './pages/PaymentAnalytics';
 import Schedule from './pages/Schedule';
 import Settings from './pages/Settings';
+import Leads from './pages/Leads';
+import SmsNotifications from './pages/SmsNotifications';
+import Teachers from './pages/Teachers';
+import Certificates from './pages/Certificates';
+import Roles from './pages/Roles';
+import SaaSAdmin from './pages/SaaSAdmin';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { session, loading } = useAuth();
@@ -59,6 +66,11 @@ function AppRoutes() {
         }
       />
 
+      <Route
+        path="/super-admin"
+        element={<SaaSAdmin />}
+      />
+
       {/* Protected CRM routes */}
       <Route
         path="/app"
@@ -72,10 +84,15 @@ function AppRoutes() {
       >
         <Route index element={<Dashboard />} />
         <Route path="students" element={<Students />} />
+        <Route path="teachers" element={<Teachers />} />
+        <Route path="leads" element={<Leads />} />
         <Route path="courses" element={<Courses />} />
         <Route path="attendance" element={<Attendance />} />
         <Route path="payments" element={<Payments />} />
         <Route path="analytics" element={<PaymentAnalytics />} />
+        <Route path="certificates" element={<Certificates />} />
+        <Route path="roles" element={<Roles />} />
+        <Route path="sms" element={<SmsNotifications />} />
         <Route path="schedule" element={<Schedule />} />
         <Route path="settings" element={<Settings />} />
       </Route>
@@ -91,7 +108,9 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <ThemeProvider>
-          <AppRoutes />
+          <RoleProvider>
+            <AppRoutes />
+          </RoleProvider>
         </ThemeProvider>
       </AuthProvider>
     </BrowserRouter>

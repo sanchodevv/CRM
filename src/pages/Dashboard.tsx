@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { useRole } from '../hooks/useRole';
 import {
   Users, BookOpen, UserCheck, TrendingUp, DollarSign,
   Calendar, Clock, ArrowUp, ArrowDown, AlertCircle,
-  UserPlus, ClipboardCheck, CreditCard, BarChart3
+  UserPlus, ClipboardCheck, CreditCard, BarChart3, Lock
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -58,6 +59,7 @@ const COURSE_COLORS = [
 ];
 
 export default function Dashboard() {
+  const { isDirector, roleName } = useRole();
   const [stats, setStats] = useState<Stats>({
     totalStudents: 0,
     totalCourses: 0,

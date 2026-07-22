@@ -6,8 +6,8 @@ export interface Organization {
   id: string;
   name: string;
   owner_id: string;
-  plan: 'trial' | 'basic' | 'pro';
-  trial_ends_at: string;
+  plan: 'basic' | 'pro' | string;
+  trial_ends_at?: string;
   is_active: boolean;
   created_at: string;
 }
@@ -48,15 +48,8 @@ export function OrgProvider({ children }: { children: React.ReactNode }) {
     fetchOrg();
   }, [session]);
 
-  const trialEnds = org ? new Date(org.trial_ends_at) : null;
-  const now = new Date();
-  const isTrialExpired = org?.plan === 'trial' && trialEnds ? trialEnds < now : false;
-  const daysLeftInTrial = trialEnds
-    ? Math.max(0, Math.ceil((trialEnds.getTime() - now.getTime()) / 86400000))
-    : 0;
-
   return (
-    <OrgContext.Provider value={{ org, loading, isTrialExpired, daysLeftInTrial, refetch: fetchOrg }}>
+    <OrgContext.Provider value={{ org, loading, isTrialExpired: false, daysLeftInTrial: 0, refetch: fetchOrg }}>
       {children}
     </OrgContext.Provider>
   );
