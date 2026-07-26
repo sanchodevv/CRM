@@ -72,7 +72,7 @@ export default function Certificates() {
           certificate_no: 'EDU-2026-8491',
           issue_date: new Date().toISOString().slice(0, 10),
           grade: 'A+ (A\'lo)',
-          qr_code_url: 'https://educrm.uz/verify/EDU-2026-8491',
+          qr_code_url: 'https://focuscrm.uz/verify/EDU-2026-8491',
           created_at: new Date().toISOString(),
           student: loadedStudents[0],
           course: loadedCourses[0],
@@ -84,7 +84,7 @@ export default function Certificates() {
           certificate_no: 'EDU-2026-8492',
           issue_date: new Date().toISOString().slice(0, 10),
           grade: 'IELTS 7.5',
-          qr_code_url: 'https://educrm.uz/verify/EDU-2026-8492',
+          qr_code_url: 'https://focuscrm.uz/verify/EDU-2026-8492',
           created_at: new Date().toISOString(),
           student: loadedStudents[1],
           course: loadedCourses[1] || loadedCourses[0],
@@ -141,7 +141,7 @@ export default function Certificates() {
       certificate_no: certNo,
       issue_date: new Date().toISOString().slice(0, 10),
       grade: certGrade,
-      qr_code_url: `https://educrm.uz/verify/${certNo}`,
+      qr_code_url: `https://focuscrm.uz/verify/${certNo}`,
       org_id: org?.id || null,
     };
 
@@ -532,7 +532,7 @@ export default function Certificates() {
               </div>
               <div className="text-left">
                 <h1 className="text-xl font-black tracking-tight text-slate-900 uppercase">
-                  {org?.name || 'EduCRM'}
+                  {org?.name || 'FocusCRM'}
                 </h1>
                 <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest">
                   Rasmiy O'quv Markazi Sertifikati
@@ -580,7 +580,7 @@ export default function Certificates() {
               <div className="flex flex-col items-end">
                 <div className="p-2 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center">
                   <img
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(previewCert.qr_code_url || 'https://educrm.uz')}`}
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(previewCert.qr_code_url || 'https://focuscrm.uz')}`}
                     alt="QR Verification"
                     className="w-14 h-14"
                   />

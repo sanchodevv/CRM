@@ -79,9 +79,9 @@ export default function SmsNotifications() {
   };
 
   // Settings states (Eskiz.uz)
-  const [eskizEmail, setEskizEmail] = useState('info@educrm.uz');
+  const [eskizEmail, setEskizEmail] = useState('info@focuscrm.uz');
   const [eskizKey, setEskizKey] = useState('••••••••••••••••');
-  const [senderHeader, setSenderHeader] = useState('EDU-CRM');
+  const [senderHeader, setSenderHeader] = useState('FOCUS-CRM');
   const [smsBalance, setSmsBalance] = useState(12450);
 
   // Filter for history log

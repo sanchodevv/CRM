@@ -1,6 +1,6 @@
 {
-  "name": "EduCRM - O'quv Markazi Boshqaruvi",
-  "short_name": "EduCRM",
+  "name": "FocusCRM - O'quv Markazi Boshqaruvi",
+  "short_name": "FocusCRM",
   "description": "O'quv markazi boshqaruvi, o'quvchilar, kurslar, davomat va to'lovlar tizimi",
   "start_url": "/app",
   "display": "standalone",

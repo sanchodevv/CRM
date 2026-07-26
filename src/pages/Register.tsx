@@ -203,7 +203,7 @@ export default function Register() {
             <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/25">
               <GraduationCap className="w-5.5 h-5.5 text-white" />
             </div>
-            <span className="text-xl font-bold text-white">EduCRM</span>
+            <span className="text-xl font-bold text-white">FocusCRM</span>
           </Link>
           <p className="text-slate-400 text-center text-xs">
             O'quv markazni ro'yxatdan o'tkazish va obunani faollashtirish
@@ -449,7 +449,7 @@ export default function Register() {
               <div className="bg-gradient-to-br from-emerald-950/40 to-slate-900/80 border border-emerald-500/40 rounded-xl p-4 text-center">
                 <div className="text-xs text-emerald-400 font-medium mb-1 flex items-center justify-center gap-1.5">
                   <CreditCard className="w-4 h-4" />
-                  Qabul qiluvchi Plastik Karta (EduCRM):
+                  Qabul qiluvchi Plastik Karta (FocusCRM):
                 </div>
                 <div className="text-xl sm:text-2xl font-mono font-extrabold text-white tracking-widest my-2 flex items-center justify-center gap-3">
                   <span>{RECIPIENT_CARD}</span>

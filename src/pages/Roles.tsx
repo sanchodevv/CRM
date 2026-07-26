@@ -108,7 +108,7 @@ export default function Roles() {
         {
           id: 'st-1',
           full_name: 'Bobur Ravshanov',
-          email: 'bobur@educrm.uz',
+          email: 'bobur@focuscrm.uz',
           role: 'Admin',
           password_hint: 'bobur2026',
           created_at: new Date().toISOString(),
@@ -116,7 +116,7 @@ export default function Roles() {
         {
           id: 'st-2',
           full_name: 'Nilufar Aliyeva',
-          email: 'nilufar@educrm.uz',
+          email: 'nilufar@focuscrm.uz',
           role: 'Menejer',
           password_hint: 'nilufar777',
           created_at: new Date().toISOString(),
@@ -124,7 +124,7 @@ export default function Roles() {
         {
           id: 'st-3',
           full_name: 'Diyorbek Karimov',
-          email: 'diyorbek@educrm.uz',
+          email: 'diyorbek@focuscrm.uz',
           role: 'Kassir',
           password_hint: 'kassa2026',
           created_at: new Date().toISOString(),
@@ -230,11 +230,11 @@ export default function Roles() {
       .replace(/[^a-z0-9\s]/g, '')
       .trim()
       .replace(/\s+/g, '.');
-    setStaffEmail(`${cleanName}@educrm.uz`);
+    setStaffEmail(`${cleanName}@focuscrm.uz`);
     
     // Generate secure password
     const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@!";
-    let pass = "Edu#";
+    let pass = "Focus#";
     for (let i = 0; i < 6; i++) {
       pass += chars.charAt(Math.floor(Math.random() * chars.length));
     }
@@ -242,7 +242,7 @@ export default function Roles() {
   };
 
   const copyCredentials = () => {
-    const text = `📋 EduCRM Kirish Ma'lumotlari:\n\n👤 Xodim: ${staffName}\n🔑 Rol: ${staffRole}\n📧 Email (Login): ${staffEmail}\n🔒 Parol: ${staffPassHint}\n\nTizim manzili: http://localhost:5173/login`;
+    const text = `📋 FocusCRM Kirish Ma'lumotlari:\n\n👤 Xodim: ${staffName}\n🔑 Rol: ${staffRole}\n📧 Email (Login): ${staffEmail}\n🔒 Parol: ${staffPassHint}\n\nTizim manzili: http://localhost:5173/login`;
     navigator.clipboard.writeText(text);
     alert("Kirish ma'lumotlari nusxalandi! Xodimga Telegram orqali yuborishingiz mumkin.");
   };
@@ -625,7 +625,7 @@ export default function Roles() {
                   required
                   value={staffEmail}
                   onChange={(e) => setStaffEmail(e.target.value)}
-                  placeholder="sardor@educrm.uz"
+                  placeholder="sardor@focuscrm.uz"
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
                 />
               </div>

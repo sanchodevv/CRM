@@ -25,7 +25,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
-  Send
+  Send,
+  ArrowLeft
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
@@ -189,9 +190,17 @@ export default function Layout() {
               </div>
               <div className="flex-1 min-w-0">
                 <h1 className="text-white font-bold text-lg leading-tight truncate">
-                  {org?.name || "EduCRM"}
+                  {org?.name || "FocusCRM"}
                 </h1>
-                <p className="text-slate-400 text-xs">CRM Tizimi</p>
+                <div className="flex items-center justify-between mt-1">
+                  <p className="text-slate-400 text-xs">CRM Tizimi</p>
+                  <button
+                    onClick={() => navigate('/')}
+                    className="flex items-center gap-1 text-[10px] text-slate-400 hover:text-emerald-400 transition-colors font-bold"
+                  >
+                    <ArrowLeft className="w-3 h-3" /> Qaytish
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -293,7 +302,7 @@ export default function Layout() {
           <div className="flex items-center gap-2">
             <GraduationCap className="w-5 h-5 text-emerald-600" />
             <span className="font-bold text-slate-900 dark:text-white text-sm">
-              EduCRM
+              FocusCRM
             </span>
           </div>
           <div className="flex items-center gap-2">

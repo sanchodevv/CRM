@@ -33,9 +33,9 @@ export default function Login() {
         const normalizedEmail = email.trim().toLowerCase();
         
         const mockStaffList: Record<string, { name: string; role: string; pass: string }> = {
-          'bobur@educrm.uz': { name: 'Bobur Ravshanov', role: 'Admin', pass: 'bobur2026' },
-          'nilufar@educrm.uz': { name: 'Nilufar Aliyeva', role: 'Menejer', pass: 'nilufar777' },
-          'diyorbek@educrm.uz': { name: 'Diyorbek Karimov', role: 'Kassir', pass: 'kassa2026' },
+          'bobur@focuscrm.uz': { name: 'Bobur Ravshanov', role: 'Admin', pass: 'bobur2026' },
+          'nilufar@focuscrm.uz': { name: 'Nilufar Aliyeva', role: 'Menejer', pass: 'nilufar777' },
+          'diyorbek@focuscrm.uz': { name: 'Diyorbek Karimov', role: 'Kassir', pass: 'kassa2026' },
         };
 
         const mockStaff = mockStaffList[normalizedEmail];
@@ -56,12 +56,12 @@ export default function Login() {
           };
           localStorage.setItem('active_staff_session', JSON.stringify(staffSession));
           setLoading(false);
-          await signIn('demo@educrm.uz', 'DemoUser2026!');
+          await signIn('demo@focuscrm.uz', 'DemoUser2026!');
           navigate('/app');
           return;
         }
 
-        if (normalizedEmail.endsWith('@educrm.uz')) {
+        if (normalizedEmail.endsWith('@focuscrm.uz')) {
           const requiredMockPass = 'Edu#2026';
           if (password.trim() !== requiredMockPass) {
             setError('Xodim paroli noto\'g\'ri (Sinov paroli: Edu#2026)');
@@ -84,7 +84,7 @@ export default function Login() {
           localStorage.setItem('active_staff_session', JSON.stringify(staffSession));
           setLoading(false);
           // Also sign in demo user to pass auth guard
-          await signIn('demo@educrm.uz', 'DemoUser2026!');
+          await signIn('demo@focuscrm.uz', 'DemoUser2026!');
           navigate('/app');
           return;
         }
@@ -111,10 +111,10 @@ export default function Login() {
       localStorage.setItem('active_staff_session', JSON.stringify(staffSession));
 
       // Pass AuthGuard with demo account session if no Supabase Auth user
-      const { error: authErr } = await signIn('demo@educrm.uz', 'DemoUser2026!');
+      const { error: authErr } = await signIn('demo@focuscrm.uz', 'DemoUser2026!');
       if (authErr) {
-        await signUp('demo@educrm.uz', 'DemoUser2026!');
-        await signIn('demo@educrm.uz', 'DemoUser2026!');
+        await signUp('demo@focuscrm.uz', 'DemoUser2026!');
+        await signIn('demo@focuscrm.uz', 'DemoUser2026!');
       }
 
       setLoading(false);
@@ -152,7 +152,7 @@ export default function Login() {
               <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/25">
                 <GraduationCap className="w-5.5 h-5.5 text-white" />
               </div>
-              <span className="text-xl font-bold text-white">EduCRM</span>
+              <span className="text-xl font-bold text-white">FocusCRM</span>
             </Link>
             <p className="text-slate-400 text-[11px]">
               {loginType === 'owner' ? 'Markaz egasi sifatida kirish' : 'Xodim / Menejer sifatida kirish'}
@@ -195,7 +195,7 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                placeholder={loginType === 'owner' ? 'admin@example.com' : 'sardor.alimov@educrm.uz'}
+                placeholder={loginType === 'owner' ? 'admin@example.com' : 'sardor.alimov@focuscrm.uz'}
                 className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all font-mono text-xs"
               />
             </div>
