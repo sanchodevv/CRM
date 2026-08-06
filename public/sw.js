@@ -1,3 +1,7 @@
+if (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1') {
+  self.registration.unregister();
+}
+
 const CACHE_NAME = 'focuscrm-pwa-v1';
 const urlsToCache = [
   '/',
@@ -31,12 +35,37 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  // If we are on localhost, bypass service worker fetch interception entirely
+  if (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1') {
+    return;
+  }
+
   if (event.request.method !== 'GET') return;
-  if (event.request.url.includes('supabase.co')) return;
+
+  const url = event.request.url;
+  // Bypass database requests, Vite client, hot reloading modules and browser extension files
+  if (
+    url.includes('supabase.co') || 
+    url.includes('/@vite/') || 
+    url.includes('/@react-refresh') || 
+    url.includes('/src/') || 
+    url.startsWith('chrome-extension:')
+  ) {
+    return;
+  }
 
   event.respondWith(
-    fetch(event.request).catch(() => {
-      return caches.match(event.request);
+    caches.match(event.request).then((cachedResponse) => {
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+      return fetch(event.request);
+    }).catch((err) => {
+      console.warn('Fetch failed:', url, err);
+      return new Response('Internet aloqasi yo\'q', { 
+        status: 503, 
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' } 
+      });
     })
   );
 });

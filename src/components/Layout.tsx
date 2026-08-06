@@ -26,7 +26,8 @@ import {
   CheckCircle2,
   Clock,
   Send,
-  ArrowLeft
+  ArrowLeft,
+  X
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
@@ -70,18 +71,77 @@ export default function Layout() {
   const [payMonths, setPayMonths] = useState(1);
   const [payAmount, setPayAmount] = useState(() => localStorage.getItem('saas_basic_price') || "300,000 UZS");
 
+  // Receipt image and text details
+  const [receiptBase64, setReceiptBase64] = useState('');
+  const [receiptPreview, setReceiptPreview] = useState('');
+  const [receiptText, setReceiptText] = useState('');
+
+  const handleReceiptUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Fayl hajmi juda katta (maksimal 2MB)");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      setReceiptBase64(base64String);
+      setReceiptPreview(base64String);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Rejection countdown state
+  const [rejectCountdown, setRejectCountdown] = useState(5);
+
   useEffect(() => {
     if (org && org.is_active === false) {
-      supabase.from('saas_payments')
-        .select('*')
-        .eq('org_id', org.id)
-        .eq('status', 'pending')
-        .maybeSingle()
-        .then(({ data }) => {
-          if (data) setPendingPayment(data);
-        });
+      const checkPaymentStatus = () => {
+        supabase.from('saas_payments')
+          .select('*')
+          .eq('org_id', org.id)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle()
+          .then(({ data }) => {
+            if (data) {
+              setPendingPayment(data);
+              // If it got approved, reload the window to activate immediately!
+              if (data.status === 'approved') {
+                window.location.reload();
+              }
+            }
+          });
+      };
+
+      checkPaymentStatus();
+      const interval = setInterval(checkPaymentStatus, 4000);
+      return () => clearInterval(interval);
     }
   }, [org]);
+
+  useEffect(() => {
+    if (pendingPayment && pendingPayment.status === 'rejected') {
+      const interval = setInterval(() => {
+        setRejectCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(interval);
+            // Sign out and redirect to landing page
+            localStorage.removeItem('active_staff_session');
+            signOut().then(() => {
+              navigate("/", { replace: true });
+            });
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [pendingPayment]);
 
   const handleSelectMonths = (m: number) => {
     setPayMonths(m);
@@ -96,6 +156,12 @@ export default function Layout() {
   const handleSubmitReceipt = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!org) return;
+
+    if (!receiptBase64 && !receiptText.trim()) {
+      alert("Iltimos, to'lov cheki rasmini yuklang yoki tranzaksiya izohini kiriting!");
+      return;
+    }
+
     setSubmittingPayment(true);
     
     const payload = {
@@ -103,7 +169,7 @@ export default function Layout() {
       org_name: org.name,
       amount: payAmount,
       months: payMonths,
-      receipt_img: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400',
+      receipt_img: receiptBase64 || receiptText.trim() || 'Skrinshot yuborilmagan',
       status: 'pending',
     };
 
@@ -112,7 +178,8 @@ export default function Layout() {
       setPendingPayment(data);
       alert("To'lovingiz yuborildi! Tizim egasi chekni tasdiqlagach, 5 daqiqada faollashadi.");
     } else {
-      setPendingPayment(payload);
+      console.error("To'lov saqlashda xatolik:", error);
+      alert("To'lovni saqlashda xatolik yuz berdi: " + (error?.message || "Noma'lum xato"));
     }
     setSubmittingPayment(false);
   };
@@ -328,7 +395,7 @@ export default function Layout() {
         <main className="flex-1 overflow-auto p-4 lg:p-8">
           {org?.is_active === false ? (
             <div className="max-w-2xl mx-auto my-8">
-              {pendingPayment ? (
+              {pendingPayment && pendingPayment.status === 'pending' ? (
                 <div className="bg-white dark:bg-slate-800 border border-amber-500/30 rounded-3xl p-8 text-center space-y-6 shadow-xl">
                   <div className="w-16 h-16 bg-amber-500/10 text-amber-500 rounded-full flex items-center justify-center mx-auto border-2 border-amber-500/30">
                     <Clock className="w-8 h-8 animate-pulse" />
@@ -359,6 +426,28 @@ export default function Layout() {
                   <p className="text-[10px] text-slate-400">
                     Odatda tekshirish 5-10 daqiqa vaqt oladi. Muammolar bo'yicha texnik ko'mak: +998 90 987 65 43
                   </p>
+                </div>
+              ) : pendingPayment && pendingPayment.status === 'rejected' ? (
+                <div className="bg-white dark:bg-slate-800 border border-red-500/30 rounded-3xl p-8 text-center space-y-6 shadow-xl">
+                  <div className="w-16 h-16 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mx-auto border-2 border-red-500/30">
+                    <AlertTriangle className="w-8 h-8 text-red-500 animate-bounce" />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <h3 className="text-xl font-black text-slate-900 dark:text-white">❌ To'lov Rad Etildi</h3>
+                    <p className="text-sm text-red-500 font-bold max-w-md mx-auto">
+                      Siz yuborgan to'lov cheki tasdiqlanmadi va rad etildi!
+                    </p>
+                    <p className="text-xs text-slate-550 dark:text-slate-400 max-w-md mx-auto">
+                      Iltimos, kiritilgan ma'lumotlarni qaytadan tekshirib ko'ring yoki qo'llab-quvvatlash xizmatiga murojaat qiling.
+                    </p>
+                  </div>
+
+                  <div className="p-4 bg-red-500/5 rounded-2xl border border-red-500/10">
+                    <p className="text-xs text-red-400 font-bold">
+                      Sizning to'lovingiz qabul qilinmadi. {rejectCountdown} soniyadan so'ng bosh sahifaga yo'naltirilasiz...
+                    </p>
+                  </div>
                 </div>
               ) : (
                 <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-8 shadow-2xl space-y-6">
@@ -416,17 +505,44 @@ export default function Layout() {
                   </div>
 
                   {/* Receipt upload form */}
-                  <form onSubmit={handleSubmitReceipt} className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-700">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        To'lov Cheki (Skrinshot rasmi yoki Tranzaksiya kodi)
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="Masalan: Chek yuborildi / Tranzaksiya #89421"
-                        className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      />
+                  <form onSubmit={handleSubmitReceipt} className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-700 text-left">
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                          Tranzaksiya izohi / Karta egasi ismi (ixtiyoriy)
+                        </label>
+                        <input
+                          type="text"
+                          value={receiptText}
+                          onChange={(e) => setReceiptText(e.target.value)}
+                          placeholder="Masalan: Latipova Salomat / Tranzaksiya #89421"
+                          className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                          To'lov cheki rasmi (Click, Payme yoki bank cheki skrinshoti)
+                        </label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleReceiptUpload}
+                          className="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-indigo-500/10 file:text-indigo-400 hover:file:bg-indigo-500/20 file:cursor-pointer cursor-pointer bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-2"
+                        />
+                        {receiptPreview && (
+                          <div className="mt-3 relative w-32 h-32 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 mx-auto group">
+                            <img src={receiptPreview} className="w-full h-full object-cover" alt="Chek" />
+                            <button
+                              type="button"
+                              onClick={() => { setReceiptPreview(''); setReceiptBase64(''); }}
+                              className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     <button

@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import { supabase } from '../lib/supabase';
 import {
   GraduationCap, Eye, EyeOff, Building2, Check, CreditCard,
-  ShieldCheck, ArrowLeft, ArrowRight, Lock, CheckCircle2, Copy, LogIn, RefreshCw, Sparkles, Clock
+  ShieldCheck, ArrowLeft, ArrowRight, Lock, CheckCircle2, Copy, LogIn, RefreshCw, Sparkles, Clock, X
 } from 'lucide-react';
 
 const RECIPIENT_CARD = '5614 6814 2653 6250';
@@ -29,11 +29,33 @@ export default function Register() {
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvc, setCardCvc] = useState('');
+
+  // Receipt upload states
+  const [receiptBase64, setReceiptBase64] = useState('');
+  const [receiptPreview, setReceiptPreview] = useState('');
   
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isDuplicateEmail, setIsDuplicateEmail] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const handleReceiptUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Fayl hajmi juda katta (maksimal 2MB)");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      setReceiptBase64(base64String);
+      setReceiptPreview(base64String);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const planDetails = {
     basic: { name: 'Asosiy Tarif', price: '1,000', priceNum: 1000, desc: '300 tagacha o\'quvchi va barcha asosiy funksiyalar' },
@@ -123,7 +145,7 @@ export default function Register() {
           org_name: newOrg.name,
           amount: selectedPlan === 'pro' ? proPrice : basicPrice,
           months: selectedPlan === 'pro' ? 3 : 1,
-          receipt_img: paymentMethod === 'card' ? `Karta: ${cardNumber}` : `To'lov: ${paymentMethod.toUpperCase()}`,
+          receipt_img: receiptBase64 || (paymentMethod === 'card' ? `Karta: ${cardNumber}` : `To'lov: ${paymentMethod.toUpperCase()}`),
           status: 'pending',
         });
       }
@@ -593,6 +615,33 @@ export default function Register() {
                   </div>
                 </div>
               )}
+
+              {/* Receipt File Upload */}
+              <div className="pt-2 border-t border-white/5">
+                <label className="block text-xs font-semibold text-slate-300 mb-2">
+                  To'lov cheki rasmi (Click, Payme yoki bank cheki skrinshoti)
+                </label>
+                <div className="relative">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleReceiptUpload}
+                    className="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-emerald-500/10 file:text-emerald-400 hover:file:bg-emerald-500/20 file:cursor-pointer cursor-pointer bg-white/5 border border-white/10 rounded-xl p-2"
+                  />
+                </div>
+                {receiptPreview && (
+                  <div className="mt-3 relative w-36 h-36 rounded-xl overflow-hidden border border-white/10 mx-auto group">
+                    <img src={receiptPreview} className="w-full h-full object-cover" alt="Chek" />
+                    <button
+                      type="button"
+                      onClick={() => { setReceiptPreview(''); setReceiptBase64(''); }}
+                      className="absolute top-1.5 right-1.5 p-1 bg-red-500/80 hover:bg-red-500 text-white rounded-full transition-all"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
 
               <div className="flex items-center gap-2 text-xs text-slate-400">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
